@@ -1,0 +1,954 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rawscribe — Set Up Your Voice</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Instrument+Serif:ital@0;1&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:      #fafaf8;
+  --bg2:     #f3f2ee;
+  --bg3:     #eceae4;
+  --ink:     #141210;
+  --ink2:    #1e1c19;
+  --mid:     #6b6560;
+  --soft:    #9c968e;
+  --border:  rgba(20,18,16,0.09);
+  --border2: rgba(20,18,16,0.15);
+  --card:    #ffffff;
+  --lime:    #c8f135;
+  --lime2:   #b8e020;
+  --lime-bg: rgba(200,241,53,0.1);
+  --lime-bd: rgba(200,241,53,0.3);
+  --err:     #e53e3e;
+  --err-bg:  #fff5f5;
+}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+html{height:100%}
+body{
+  background:var(--bg);color:var(--ink);
+  font-family:'DM Sans',sans-serif;
+  font-weight:400;line-height:1.65;
+  min-height:100%;
+  -webkit-font-smoothing:antialiased;
+}
+
+/* ── LAYOUT ── */
+.shell{
+  min-height:100vh;
+  display:grid;
+  grid-template-columns:340px 1fr;
+}
+
+/* ── SIDEBAR ── */
+.sidebar{
+  background:var(--ink);
+  padding:48px 40px;
+  display:flex;flex-direction:column;
+  position:sticky;top:0;height:100vh;
+  overflow:hidden;
+}
+.sidebar-logo{
+  font-family:'Syne',sans-serif;font-weight:800;
+  font-size:1.25rem;letter-spacing:-0.025em;
+  color:var(--bg);
+  display:flex;align-items:center;gap:9px;
+  margin-bottom:56px;text-decoration:none;
+}
+.logo-mark{
+  width:22px;height:22px;border-radius:4px;
+  background:var(--lime);
+  display:flex;align-items:center;justify-content:center;
+}
+.logo-mark svg{width:12px;height:12px;color:var(--ink)}
+
+.sidebar-steps{display:flex;flex-direction:column;gap:6px}
+.sidebar-step{
+  display:flex;align-items:flex-start;gap:14px;
+  padding:14px 16px;border-radius:6px;
+  transition:background 0.2s;
+  cursor:default;
+}
+.sidebar-step.active{background:rgba(255,255,255,0.06)}
+.step-circle{
+  width:28px;height:28px;border-radius:50%;
+  border:2px solid rgba(255,255,255,0.15);
+  display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;
+  font-size:0.72rem;font-weight:800;
+  color:rgba(255,255,255,0.3);
+  transition:all 0.25s;
+}
+.sidebar-step.active .step-circle{
+  border-color:var(--lime);
+  background:var(--lime);
+  color:var(--ink);
+}
+.sidebar-step.done .step-circle{
+  border-color:rgba(200,241,53,0.4);
+  background:rgba(200,241,53,0.1);
+  color:var(--lime);
+}
+.step-info{}
+.step-label{
+  font-size:0.72rem;font-weight:700;
+  letter-spacing:0.08em;text-transform:uppercase;
+  color:rgba(255,255,255,0.25);
+  display:block;margin-bottom:2px;
+}
+.sidebar-step.active .step-label{color:var(--lime);opacity:0.8}
+.sidebar-step.done .step-label{color:rgba(200,241,53,0.4)}
+.step-name{
+  font-family:'Syne',sans-serif;font-weight:700;
+  font-size:0.9rem;color:rgba(255,255,255,0.3);
+}
+.sidebar-step.active .step-name{color:rgba(255,255,255,0.9)}
+.sidebar-step.done .step-name{color:rgba(255,255,255,0.45)}
+
+.sidebar-foot{
+  margin-top:auto;
+  font-size:0.78rem;color:rgba(255,255,255,0.25);
+  line-height:1.6;
+}
+.sidebar-foot strong{color:rgba(255,255,255,0.45);display:block;margin-bottom:4px}
+
+/* ── MAIN PANEL ── */
+.main{
+  padding:56px 64px;
+  max-width:640px;
+}
+
+/* ── STEP PANELS ── */
+.step-panel{display:none}
+.step-panel.active{display:block}
+
+.step-tag{
+  font-size:0.68rem;font-weight:700;
+  letter-spacing:0.14em;text-transform:uppercase;
+  color:#5a7a00;margin-bottom:16px;
+  display:flex;align-items:center;gap:8px;
+}
+.step-tag::before{content:'';width:16px;height:1.5px;background:#7ab000;border-radius:1px}
+
+.step-headline{
+  font-family:'Syne',sans-serif;font-weight:800;
+  font-size:clamp(2rem,3.8vw,2.8rem);
+  letter-spacing:-0.03em;line-height:1.05;
+  margin-bottom:12px;color:var(--ink);
+}
+.step-headline em{
+  font-family:'Instrument Serif',serif;
+  font-style:italic;font-weight:400;
+}
+.step-desc{
+  font-size:0.92rem;color:var(--mid);
+  line-height:1.75;margin-bottom:32px;
+  max-width:480px;
+}
+
+/* ── FORM ── */
+.field{margin-bottom:20px}
+label{
+  font-size:0.72rem;font-weight:700;
+  letter-spacing:0.08em;text-transform:uppercase;
+  color:var(--mid);display:block;margin-bottom:7px;
+}
+input[type=text],textarea,select{
+  width:100%;
+  background:var(--card);
+  border:1.5px solid var(--border2);
+  border-radius:4px;padding:11px 14px;
+  font-family:'DM Sans',sans-serif;
+  font-size:0.9rem;color:var(--ink);
+  outline:none;transition:border-color 0.18s;
+  line-height:1.55;
+}
+input:focus,textarea:focus{border-color:rgba(20,18,16,0.4)}
+textarea{resize:vertical;min-height:100px}
+
+/* ── NICHE GRID ── */
+.niche-grid{
+  display:grid;grid-template-columns:repeat(3,1fr);
+  gap:10px;margin-bottom:28px;
+}
+.niche-card{
+  background:var(--card);border:1.5px solid var(--border2);
+  border-radius:6px;padding:18px 14px;
+  cursor:pointer;transition:all 0.2s;text-align:center;
+}
+.niche-card:hover{border-color:rgba(20,18,16,0.3);background:var(--bg2)}
+.niche-card.selected{
+  border-color:var(--ink);background:var(--ink);
+}
+.niche-card.selected .niche-icon svg{color:var(--lime)}
+.niche-card.selected .niche-label{color:var(--bg)}
+.niche-card.selected .niche-sub{color:rgba(250,250,248,0.5)}
+.niche-icon{
+  display:block;margin-bottom:10px;
+}
+.niche-icon svg{color:var(--mid);transition:color 0.2s}
+.niche-card:hover .niche-icon svg{color:var(--ink)}
+.niche-label{
+  font-size:0.83rem;font-weight:700;
+  color:var(--ink);line-height:1.3;
+  transition:color 0.2s;
+}
+.niche-sub{
+  font-size:0.71rem;color:var(--soft);
+  margin-top:3px;line-height:1.4;
+  transition:color 0.2s;
+}
+
+/* ── PLATFORMS ── */
+.platform-grid{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:28px}
+.platform-pill{
+  padding:8px 16px;border:1.5px solid var(--border2);
+  border-radius:20px;font-size:0.82rem;font-weight:600;
+  color:var(--mid);cursor:pointer;transition:all 0.18s;
+  background:var(--card);font-family:'DM Sans',sans-serif;
+}
+.platform-pill:hover{border-color:rgba(20,18,16,0.3);color:var(--ink)}
+.platform-pill.selected{
+  border-color:var(--ink);background:var(--ink);color:var(--bg);
+}
+
+/* ── VOICE METER ── */
+.voice-meter{
+  background:var(--card);border:1.5px solid var(--border);
+  border-radius:6px;padding:16px 20px;margin-bottom:24px;
+  display:flex;align-items:center;gap:20px;
+}
+.voice-meter-inner{flex:1}
+.voice-meter-title{
+  font-size:0.7rem;font-weight:700;
+  letter-spacing:0.09em;text-transform:uppercase;
+  color:var(--mid);margin-bottom:8px;
+}
+.voice-meter-bar{
+  height:6px;background:var(--bg3);
+  border-radius:3px;overflow:hidden;
+}
+.voice-meter-fill{
+  height:100%;border-radius:3px;
+  background:var(--soft);
+  transition:width 0.4s,background 0.4s;
+  width:0%;
+}
+.voice-meter-right{text-align:right;flex-shrink:0}
+.voice-word-count{
+  font-family:'Syne',sans-serif;font-weight:800;
+  font-size:1.1rem;letter-spacing:-0.02em;color:var(--ink);
+}
+.voice-word-label{font-size:0.7rem;color:var(--soft)}
+.voice-strength-tag{
+  display:inline-block;margin-top:6px;
+  font-size:0.65rem;font-weight:700;
+  letter-spacing:0.09em;text-transform:uppercase;
+  padding:2px 9px;border-radius:20px;
+}
+
+/* ── UPLOAD ZONE ── */
+.upload-zone{
+  border:2px dashed var(--border2);
+  border-radius:6px;padding:28px;
+  text-align:center;cursor:pointer;
+  transition:all 0.2s;margin-bottom:20px;
+  background:var(--bg);
+}
+.upload-zone:hover{border-color:rgba(20,18,16,0.3);background:var(--bg2)}
+.upload-zone.drag-over{border-color:var(--ink);background:var(--bg2)}
+.upload-zone svg{color:var(--soft);margin-bottom:10px}
+.upload-zone p{font-size:0.85rem;color:var(--mid);margin-bottom:4px}
+.upload-zone span{font-size:0.75rem;color:var(--soft)}
+.uploaded-files{display:flex;flex-direction:column;gap:6px;margin-bottom:16px}
+.uploaded-file{
+  display:flex;align-items:center;justify-content:space-between;
+  background:var(--lime-bg);border:1px solid var(--lime-bd);
+  border-radius:4px;padding:8px 12px;
+  font-size:0.82rem;
+}
+.uploaded-file-name{font-weight:600;color:var(--ink)}
+.uploaded-file-meta{font-size:0.73rem;color:var(--soft)}
+.uploaded-file-remove{
+  background:none;border:none;cursor:pointer;
+  color:var(--soft);font-size:0.8rem;padding:2px 6px;
+  transition:color 0.18s;
+}
+.uploaded-file-remove:hover{color:var(--err)}
+
+/* ── SAMPLES ── */
+.samples-label{
+  font-size:0.72rem;font-weight:700;
+  letter-spacing:0.08em;text-transform:uppercase;
+  color:var(--mid);margin-bottom:10px;
+  display:flex;align-items:center;gap:8px;
+}
+.samples-label::before{content:'';width:14px;height:1px;background:var(--border2)}
+.samples-container{display:flex;flex-direction:column;gap:10px;margin-bottom:14px}
+.sample-block{
+  background:var(--card);border:1.5px solid var(--border);
+  border-radius:6px;overflow:hidden;transition:border-color 0.18s;
+}
+.sample-block:focus-within{border-color:rgba(20,18,16,0.3)}
+.sample-block-header{
+  padding:8px 14px;background:var(--bg2);
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+}
+.sample-block-label{
+  font-size:0.69rem;font-weight:700;
+  letter-spacing:0.08em;text-transform:uppercase;color:var(--mid);
+}
+.sample-block-remove{
+  background:none;border:none;cursor:pointer;
+  color:var(--soft);font-size:0.78rem;padding:2px 6px;
+  transition:color 0.18s;font-family:'DM Sans',sans-serif;
+}
+.sample-block-remove:hover{color:var(--err)}
+.sample-block textarea{
+  width:100%;min-height:110px;border:none;outline:none;
+  font-family:'DM Sans',sans-serif;font-size:0.9rem;
+  color:var(--ink);line-height:1.75;resize:vertical;
+  background:transparent;padding:14px 16px;
+}
+.sample-block-footer{
+  padding:5px 14px;background:var(--bg2);
+  border-top:1px solid var(--border);
+  font-size:0.7rem;color:var(--soft);text-align:right;
+}
+.add-sample-btn{
+  display:flex;align-items:center;gap:7px;
+  background:none;border:1.5px dashed var(--border2);
+  border-radius:4px;padding:9px 16px;
+  font-family:'DM Sans',sans-serif;font-size:0.83rem;
+  font-weight:600;color:var(--mid);cursor:pointer;
+  transition:all 0.18s;width:100%;justify-content:center;
+}
+.add-sample-btn:hover{border-color:rgba(20,18,16,0.3);color:var(--ink);background:var(--bg2)}
+
+/* ── TONE SLIDERS ── */
+.tone-sliders{display:flex;flex-direction:column;gap:22px;margin-bottom:28px}
+.tone-row label{margin-bottom:6px}
+.tone-ends{
+  display:flex;justify-content:space-between;
+  font-size:0.72rem;color:var(--soft);margin-bottom:5px;
+}
+input[type=range]{
+  width:100%;height:4px;
+  -webkit-appearance:none;
+  background:var(--bg3);border-radius:2px;
+  border:none;padding:0;outline:none;cursor:pointer;
+}
+input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none;width:16px;height:16px;
+  border-radius:50%;background:var(--ink);cursor:pointer;
+  border:2px solid var(--card);
+  box-shadow:0 1px 4px rgba(20,18,16,0.2);
+}
+
+/* ── NAV BUTTONS ── */
+.step-nav{
+  display:flex;align-items:center;
+  justify-content:space-between;
+  margin-top:32px;padding-top:24px;
+  border-top:1px solid var(--border);
+}
+.btn-back{
+  background:none;color:var(--mid);
+  border:1.5px solid var(--border2);
+  padding:11px 24px;border-radius:4px;
+  font-family:'DM Sans',sans-serif;font-weight:600;
+  font-size:0.86rem;cursor:pointer;transition:all 0.18s;
+  display:flex;align-items:center;gap:7px;
+}
+.btn-back:hover{color:var(--ink);border-color:rgba(20,18,16,0.3)}
+.btn-next{
+  background:var(--ink);color:var(--bg);
+  border:none;padding:12px 28px;border-radius:4px;
+  font-family:'DM Sans',sans-serif;font-weight:700;
+  font-size:0.88rem;cursor:pointer;transition:all 0.2s;
+  display:flex;align-items:center;gap:8px;
+}
+.btn-next:hover{background:var(--ink2);transform:translateY(-1px)}
+.btn-next:disabled{opacity:0.4;cursor:not-allowed;transform:none}
+.btn-finish{
+  background:var(--lime);color:var(--ink);
+  border:none;padding:12px 28px;border-radius:4px;
+  font-family:'DM Sans',sans-serif;font-weight:700;
+  font-size:0.88rem;cursor:pointer;transition:all 0.2s;
+  display:flex;align-items:center;gap:8px;
+}
+.btn-finish:hover{background:var(--lime2);transform:translateY(-1px)}
+.btn-finish:disabled{opacity:0.5;cursor:not-allowed;transform:none}
+
+/* ── ERROR ── */
+.error-msg{
+  background:var(--err-bg);border:1px solid rgba(229,62,62,0.2);
+  border-radius:4px;padding:10px 14px;
+  font-size:0.83rem;color:var(--err);
+  margin-bottom:16px;display:none;
+}
+.error-msg.show{display:block}
+
+/* ── SPINNER ── */
+.spinner{
+  width:16px;height:16px;border-radius:50%;
+  border:2.5px solid rgba(20,18,16,0.15);
+  border-top-color:var(--ink);
+  animation:spin 0.7s linear infinite;
+  display:none;
+}
+.spinner.light{border-color:rgba(255,255,255,0.2);border-top-color:white}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ── SKIP LINK ── */
+.skip-link{
+  font-size:0.78rem;color:var(--soft);
+  text-decoration:none;transition:color 0.18s;
+  cursor:pointer;
+}
+.skip-link:hover{color:var(--mid)}
+
+@media(max-width:860px){
+  .shell{grid-template-columns:1fr}
+  .sidebar{display:none}
+  .main{padding:32px 20px;max-width:100%}
+  .niche-grid{grid-template-columns:repeat(2,1fr)}
+}
+</style>
+</head>
+<body>
+<div class="shell">
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <a href="/" class="sidebar-logo">
+    <div class="logo-mark">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+    </div>
+    Rawscribe
+  </a>
+
+  <div class="sidebar-steps">
+    <div class="sidebar-step active" id="sideStep1">
+      <div class="step-circle">1</div>
+      <div class="step-info">
+        <span class="step-label">Step 1</span>
+        <div class="step-name">Who you are</div>
+      </div>
+    </div>
+    <div class="sidebar-step" id="sideStep2">
+      <div class="step-circle">2</div>
+      <div class="step-info">
+        <span class="step-label">Step 2</span>
+        <div class="step-name">Your writing</div>
+      </div>
+    </div>
+    <div class="sidebar-step" id="sideStep3">
+      <div class="step-circle">3</div>
+      <div class="step-info">
+        <span class="step-label">Step 3</span>
+        <div class="step-name">Tone settings</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sidebar-foot">
+    <strong>Why do we ask for your writing?</strong>
+    The more of your writing Rawscribe reads, the more precisely it learns your style. Think of it like training a ghostwriter who needs to read your work before they can write like you.
+  </div>
+</aside>
+
+<!-- MAIN -->
+<main class="main">
+
+  <!-- STEP 1 -->
+  <div class="step-panel active" id="step1">
+    <div class="step-tag">Step 1 of 3</div>
+    <h2 class="step-headline">Tell us who you<br>are creating <em>for.</em></h2>
+    <p class="step-desc">This helps Rawscribe understand your audience so the content it writes hits the right tone and speaks to the right people.</p>
+
+    <div class="error-msg" id="step1Error"></div>
+
+    <div class="field">
+      <label>Your name or brand name</label>
+      <input type="text" id="brandName" placeholder="e.g. Tolani Creates, The Startup Guy, Coach Ada" />
+    </div>
+
+    <div class="field" style="margin-bottom:12px">
+      <label>What best describes you</label>
+    </div>
+    <div class="niche-grid">
+      <div class="niche-card" onclick="selectNiche(this,'content_creator')">
+        <span class="niche-icon">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+        </span>
+        <div class="niche-label">Content Creator</div>
+        <div class="niche-sub">Instagram, TikTok, YouTube</div>
+      </div>
+      <div class="niche-card" onclick="selectNiche(this,'coach')">
+        <span class="niche-icon">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        </span>
+        <div class="niche-label">Coach or Consultant</div>
+        <div class="niche-sub">Helping people grow</div>
+      </div>
+      <div class="niche-card" onclick="selectNiche(this,'business_owner')">
+        <span class="niche-icon">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg>
+        </span>
+        <div class="niche-label">Business Owner</div>
+        <div class="niche-sub">Products or services</div>
+      </div>
+      <div class="niche-card" onclick="selectNiche(this,'author')">
+        <span class="niche-icon">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+        </span>
+        <div class="niche-label">Author or Writer</div>
+        <div class="niche-sub">Books, blogs, essays</div>
+      </div>
+      <div class="niche-card" onclick="selectNiche(this,'speaker')">
+        <span class="niche-icon">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+        </span>
+        <div class="niche-label">Speaker or Educator</div>
+        <div class="niche-sub">Teaching and inspiring</div>
+      </div>
+      <div class="niche-card" onclick="selectNiche(this,'other')">
+        <span class="niche-icon">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        </span>
+        <div class="niche-label">Something Else</div>
+        <div class="niche-sub">My own category</div>
+      </div>
+    </div>
+
+    <div class="field" style="margin-bottom:12px">
+      <label>Where do you post? <span style="font-weight:400;text-transform:none;letter-spacing:0">(pick all that apply)</span></label>
+    </div>
+    <div class="platform-grid">
+      <div class="platform-pill" onclick="togglePlatform(this,'twitter')">Twitter / X</div>
+      <div class="platform-pill" onclick="togglePlatform(this,'instagram')">Instagram</div>
+      <div class="platform-pill" onclick="togglePlatform(this,'linkedin')">LinkedIn</div>
+      <div class="platform-pill" onclick="togglePlatform(this,'facebook')">Facebook</div>
+      <div class="platform-pill" onclick="togglePlatform(this,'tiktok')">TikTok</div>
+      <div class="platform-pill" onclick="togglePlatform(this,'youtube')">YouTube</div>
+      <div class="platform-pill" onclick="togglePlatform(this,'blog')">Blog</div>
+      <div class="platform-pill" onclick="togglePlatform(this,'newsletter')">Newsletter</div>
+    </div>
+
+    <div class="step-nav">
+      <span class="skip-link" onclick="skipOnboarding()">Skip setup</span>
+      <button class="btn-next" onclick="goToStep(2)">
+        Continue
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- STEP 2 -->
+  <div class="step-panel" id="step2">
+    <div class="step-tag">Step 2 of 3</div>
+    <h2 class="step-headline">Feed Rawscribe<br>your <em>writing.</em></h2>
+    <p class="step-desc">The more you give it, the better it learns. Paste posts, upload your book, drop in old emails — anything you have written. No limit. More writing means a sharper, more accurate voice match.</p>
+
+    <div class="error-msg" id="step2Error"></div>
+
+    <!-- VOICE METER -->
+    <div class="voice-meter">
+      <div class="voice-meter-inner">
+        <div class="voice-meter-title">How well Rawscribe knows your voice</div>
+        <div class="voice-meter-bar">
+          <div class="voice-meter-fill" id="voiceMeterFill"></div>
+        </div>
+        <div style="margin-top:8px">
+          <span class="voice-strength-tag" id="voiceStrengthTag" style="background:var(--bg3);color:var(--soft)">Not enough yet</span>
+        </div>
+      </div>
+      <div class="voice-meter-right">
+        <div class="voice-word-count" id="totalWordCount">0</div>
+        <div class="voice-word-label">words added</div>
+      </div>
+    </div>
+    <p style="font-size:0.8rem;color:var(--soft);margin-bottom:24px;line-height:1.65">The bar shows how much of your writing Rawscribe has to work with. Think of it like training a coach. The more examples you give, the better it understands how you think and phrase things. We recommend at least 500 words.</p>
+
+    <!-- FILE UPLOAD -->
+    <div class="upload-zone" id="uploadZone"
+      ondragover="event.preventDefault();this.classList.add('drag-over')"
+      ondragleave="this.classList.remove('drag-over')"
+      ondrop="handleDrop(event)">
+      <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:block;margin:0 auto 10px"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+      <p>Drop files here or <label for="fileInput" style="color:var(--ink);font-weight:600;cursor:pointer;text-decoration:underline">browse to upload</label></p>
+      <span>PDF, Word (.docx), or plain text (.txt) — multiple files supported</span>
+      <input type="file" id="fileInput" accept=".pdf,.docx,.txt" multiple style="display:none" onchange="handleFileUpload(this.files)"/>
+    </div>
+
+    <div class="uploaded-files" id="uploadedFilesList"></div>
+
+    <!-- PASTE SAMPLES -->
+    <div class="samples-label">Or paste your writing directly</div>
+    <div class="samples-container" id="samplesContainer"></div>
+    <button class="add-sample-btn" onclick="addSampleBlock()">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      Add another sample
+    </button>
+
+    <div class="step-nav">
+      <button class="btn-back" onclick="goToStep(1)">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+        Back
+      </button>
+      <button class="btn-next" onclick="goToStep(3)">
+        Continue
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- STEP 3 -->
+  <div class="step-panel" id="step3">
+    <div class="step-tag">Step 3 of 3</div>
+    <h2 class="step-headline">Fine-tune<br>your <em>tone.</em></h2>
+    <p class="step-desc">These settings help Rawscribe understand the feel of your content. You can change any of these later inside the studio.</p>
+
+    <div class="error-msg" id="step3Error"></div>
+
+    <div class="tone-sliders">
+      <div class="tone-row">
+        <label>Writing Style</label>
+        <div class="tone-ends"><span>Very casual</span><span>More formal</span></div>
+        <input type="range" id="toneFormality" min="1" max="5" value="2"/>
+      </div>
+      <div class="tone-row">
+        <label>Humour Level</label>
+        <div class="tone-ends"><span>Serious</span><span>Light and funny</span></div>
+        <input type="range" id="toneHumour" min="1" max="5" value="3"/>
+      </div>
+      <div class="tone-row">
+        <label>Content Length</label>
+        <div class="tone-ends"><span>Short and punchy</span><span>Long and detailed</span></div>
+        <input type="range" id="toneLength" min="1" max="5" value="2"/>
+      </div>
+      <div class="tone-row">
+        <label>Call to Action Strength</label>
+        <div class="tone-ends"><span>Soft and gentle</span><span>Direct and bold</span></div>
+        <input type="range" id="toneCTA" min="1" max="5" value="3"/>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Anything else Rawscribe should know? <span style="font-weight:400;text-transform:none;letter-spacing:0">(optional)</span></label>
+      <textarea id="extraNotes" placeholder="e.g. I always write in first person. I never use formal greetings. My audience is mostly young professionals in their 20s and 30s."></textarea>
+    </div>
+
+    <div class="step-nav">
+      <button class="btn-back" onclick="goToStep(2)">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+        Back
+      </button>
+      <button class="btn-finish" onclick="finishOnboarding()" id="finishBtn">
+        <div class="spinner light" id="finishSpinner"></div>
+        <svg id="finishArrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3l14 9-14 9V3z"/></svg>
+        <span id="finishText">Start writing</span>
+      </button>
+    </div>
+  </div>
+
+</main>
+</div>
+
+<script>
+// ── State ──
+let selectedNiche = '';
+let selectedPlatforms = [];
+let currentStep = 1;
+let sampleCount = 0;
+let uploadedTexts = [];
+let uploadedFiles = [];
+
+const RS = {
+  get: k => { try { return JSON.parse(localStorage.getItem('rs_'+k)) } catch(e) { return null } },
+  set: (k,v) => localStorage.setItem('rs_'+k, JSON.stringify(v))
+};
+
+// ── Init ──
+document.addEventListener('DOMContentLoaded', () => {
+  // Prefill from existing profile
+  const profile = RS.get('profile');
+  if (profile) {
+    if (profile.brand_name) document.getElementById('brandName').value = profile.brand_name;
+    if (profile.niche) {
+      const card = document.querySelector(`[onclick*="${profile.niche}"]`);
+      if (card) { card.classList.add('selected'); selectedNiche = profile.niche; }
+    }
+    if (profile.platforms) {
+      profile.platforms.forEach(p => {
+        const pill = document.querySelector(`[onclick*="'${p}'"]`);
+        if (pill) { pill.classList.add('selected'); selectedPlatforms.push(p); }
+      });
+    }
+  }
+  addSampleBlock();
+});
+
+// ── Step navigation ──
+function goToStep(n) {
+  if (n > currentStep && !validateStep(currentStep)) return;
+  document.getElementById('step'+currentStep).classList.remove('active');
+  document.getElementById('sideStep'+currentStep).classList.remove('active');
+  document.getElementById('sideStep'+currentStep).classList.add('done');
+  currentStep = n;
+  document.getElementById('step'+n).classList.add('active');
+  document.getElementById('sideStep'+n).classList.remove('done');
+  document.getElementById('sideStep'+n).classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+function validateStep(n) {
+  clearErrors();
+  if (n === 1) {
+    if (!document.getElementById('brandName').value.trim()) {
+      showErr('step1Error', 'Add your name or brand name to continue.');
+      return false;
+    }
+    if (!selectedNiche) {
+      showErr('step1Error', 'Pick what best describes you.');
+      return false;
+    }
+  }
+  return true;
+}
+
+// ── Niche + Platform ──
+function selectNiche(el, value) {
+  document.querySelectorAll('.niche-card').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+  selectedNiche = value;
+}
+
+function togglePlatform(el, value) {
+  el.classList.toggle('selected');
+  if (el.classList.contains('selected')) {
+    if (!selectedPlatforms.includes(value)) selectedPlatforms.push(value);
+  } else {
+    selectedPlatforms = selectedPlatforms.filter(p => p !== value);
+  }
+}
+
+// ── Voice meter ──
+function updateVoiceMeter() {
+  const allText = getAllSamplesText();
+  const words = allText.trim() ? allText.trim().split(/\s+/).length : 0;
+  document.getElementById('totalWordCount').textContent = words.toLocaleString();
+
+  const pct = Math.min((words / 5000) * 100, 100);
+  const fill = document.getElementById('voiceMeterFill');
+  const tag  = document.getElementById('voiceStrengthTag');
+
+  fill.style.width = pct + '%';
+
+  if (words === 0) {
+    fill.style.background = 'var(--soft)';
+    tag.textContent = 'Not enough yet';
+    tag.style.cssText = 'background:var(--bg3);color:var(--soft)';
+  } else if (words < 200) {
+    fill.style.background = '#ef4444';
+    tag.textContent = 'Very little';
+    tag.style.cssText = 'background:rgba(239,68,68,0.08);color:#ef4444;border:1px solid rgba(239,68,68,0.2)';
+  } else if (words < 500) {
+    fill.style.background = '#f97316';
+    tag.textContent = 'Getting there';
+    tag.style.cssText = 'background:rgba(249,115,22,0.08);color:#f97316;border:1px solid rgba(249,115,22,0.2)';
+  } else if (words < 2000) {
+    fill.style.background = '#eab308';
+    tag.textContent = 'Good start';
+    tag.style.cssText = 'background:rgba(234,179,8,0.08);color:#b45309;border:1px solid rgba(234,179,8,0.2)';
+  } else if (words < 5000) {
+    fill.style.background = '#22c55e';
+    tag.textContent = 'Strong voice data';
+    tag.style.cssText = 'background:rgba(34,197,94,0.08);color:#15803d;border:1px solid rgba(34,197,94,0.2)';
+  } else {
+    fill.style.background = 'var(--lime2)';
+    tag.textContent = 'Excellent';
+    tag.style.cssText = 'background:var(--lime-bg);color:#5a7a00;border:1px solid var(--lime-bd)';
+  }
+}
+
+function getAllSamplesText() {
+  const pasted = Array.from(document.querySelectorAll('.sample-textarea'))
+    .map(t => t.value.trim()).filter(Boolean).join('\n\n');
+  const uploaded = uploadedTexts.join('\n\n');
+  return [pasted, uploaded].filter(Boolean).join('\n\n');
+}
+
+// ── Sample blocks ──
+function addSampleBlock(prefill = '') {
+  sampleCount++;
+  const n = sampleCount;
+  const label = n === 1 ? 'Your first writing sample' :
+                n === 2 ? 'Another sample' : 'Sample ' + n;
+  const placeholder = n === 1
+    ? 'Paste anything you have written — a post, a caption, a chapter, an email, a bio. The more the better...'
+    : 'More of your writing. Different format or topic is even better...';
+
+  const div = document.createElement('div');
+  div.className = 'sample-block';
+  div.id = 'sampleBlock_'+n;
+  div.innerHTML = `
+    <div class="sample-block-header">
+      <span class="sample-block-label">${label}</span>
+      ${n > 1 ? `<button class="sample-block-remove" onclick="removeSampleBlock(${n})">Remove</button>` : ''}
+    </div>
+    <textarea class="sample-textarea" id="sample_${n}" placeholder="${placeholder}" oninput="updateVoiceMeter();updateWordCount(${n})">${prefill}</textarea>
+    <div class="sample-block-footer" id="wc_${n}">0 words</div>
+  `;
+  document.getElementById('samplesContainer').appendChild(div);
+  if (prefill) { updateVoiceMeter(); updateWordCount(n); }
+}
+
+function removeSampleBlock(n) {
+  document.getElementById('sampleBlock_'+n)?.remove();
+  updateVoiceMeter();
+}
+
+function updateWordCount(n) {
+  const el = document.getElementById('sample_'+n);
+  if (!el) return;
+  const w = el.value.trim() ? el.value.trim().split(/\s+/).length : 0;
+  const wc = document.getElementById('wc_'+n);
+  if (wc) wc.textContent = w.toLocaleString() + ' words';
+}
+
+// ── File upload ──
+function handleDrop(e) {
+  e.preventDefault();
+  document.getElementById('uploadZone').classList.remove('drag-over');
+  handleFileUpload(e.dataTransfer.files);
+}
+
+async function handleFileUpload(files) {
+  for (const file of files) {
+    const ext = file.name.split('.').pop().toLowerCase();
+    let text = '';
+    try {
+      if (ext === 'txt') {
+        text = await file.text();
+      } else if (ext === 'pdf') {
+        text = await extractPdfText(file);
+      } else if (ext === 'docx') {
+        text = await extractDocxText(file);
+      } else {
+        continue;
+      }
+      if (text.trim()) {
+        uploadedTexts.push(text.trim());
+        uploadedFiles.push({ name: file.name, words: text.trim().split(/\s+/).length });
+        renderUploadedFiles();
+        updateVoiceMeter();
+      }
+    } catch(e) {
+      console.error('File read error:', e);
+    }
+  }
+}
+
+async function extractPdfText(file) {
+  const buf = await file.arrayBuffer();
+  const bytes = new Uint8Array(buf);
+  let text = '';
+  for (let i = 0; i < bytes.length; i++) {
+    if (bytes[i] >= 32 && bytes[i] < 127) text += String.fromCharCode(bytes[i]);
+    else if (bytes[i] === 10 || bytes[i] === 13) text += ' ';
+  }
+  return text.replace(/\s+/g,' ').trim();
+}
+
+async function extractDocxText(file) {
+  const buf = await file.arrayBuffer();
+  const decoder = new TextDecoder('utf-8','{ fatal: false }');
+  const text = decoder.decode(buf);
+  return text.replace(/<[^>]+>/g,' ').replace(/&[a-z]+;/g,' ').replace(/\s+/g,' ').trim();
+}
+
+function renderUploadedFiles() {
+  const list = document.getElementById('uploadedFilesList');
+  list.innerHTML = uploadedFiles.map((f,i) => `
+    <div class="uploaded-file">
+      <div>
+        <div class="uploaded-file-name">${escHtml(f.name)}</div>
+        <div class="uploaded-file-meta">${f.words.toLocaleString()} words extracted</div>
+      </div>
+      <button class="uploaded-file-remove" onclick="removeUploadedFile(${i})">Remove</button>
+    </div>
+  `).join('');
+}
+
+function removeUploadedFile(i) {
+  uploadedTexts.splice(i, 1);
+  uploadedFiles.splice(i, 1);
+  renderUploadedFiles();
+  updateVoiceMeter();
+}
+
+// ── Finish ──
+function finishOnboarding() {
+  const btn = document.getElementById('finishBtn');
+  const spinner = document.getElementById('finishSpinner');
+  const arrow = document.getElementById('finishArrow');
+  const txt = document.getElementById('finishText');
+
+  btn.disabled = true;
+  spinner.style.display = 'inline-block';
+  arrow.style.display = 'none';
+  txt.textContent = 'Saving...';
+
+  const allText = getAllSamplesText();
+  const samples = allText.trim() ? [allText.trim()] : [];
+
+  const profile = {
+    brand_name:     document.getElementById('brandName').value.trim(),
+    niche:          selectedNiche,
+    platforms:      selectedPlatforms,
+    voice_samples:  samples,
+    tone_formality: parseInt(document.getElementById('toneFormality').value),
+    tone_humour:    parseInt(document.getElementById('toneHumour').value),
+    tone_length:    parseInt(document.getElementById('toneLength').value),
+    tone_cta:       parseInt(document.getElementById('toneCTA').value),
+    extra_notes:    document.getElementById('extraNotes').value.trim(),
+    onboarded:      true,
+    updated_at:     new Date().toISOString()
+  };
+
+  RS.set('profile', profile);
+
+  // Small delay for feel
+  setTimeout(() => {
+    window.location.href = '/app';
+  }, 600);
+}
+
+function skipOnboarding() {
+  RS.set('profile', { onboarded: true, skipped: true });
+  window.location.href = '/app';
+}
+
+// ── Helpers ──
+function showErr(id, msg) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.textContent = msg;
+  el.classList.add('show');
+}
+function clearErrors() {
+  document.querySelectorAll('.error-msg').forEach(e => {
+    e.textContent = '';
+    e.classList.remove('show');
+  });
+}
+function escHtml(str) {
+  return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+</script>
+</body>
+</html>
